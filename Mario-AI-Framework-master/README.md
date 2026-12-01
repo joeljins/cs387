@@ -7,6 +7,9 @@ In `Mario-AI-Framework-master/src/GenerateLevel.java`, make sure the generator u
 #### Play and Experiment with Levels
 In `Mario-AI-Framework-master/src/PlayLevel.java`, make sure ` getLevel()` has `"./levels/cs387/lvl-seed-<xx>.txt"` as the string parameter, `<xx>` is any of the levels from 00 to 19.
 
+#### Third-party code and libraries
+This project was built off of the examples from the original Mario-AI-Framework-master. No other third-party codes or libraries were used.
+
 ## Algorithm: Constructive Procedural Generation (Rule-Based Generation)
 
 My level generator implements a constructive procedural generation algorithm. It creates Mario levels incrementally by dividing the level into smaller sections and applying predefined construction rules to each section.
