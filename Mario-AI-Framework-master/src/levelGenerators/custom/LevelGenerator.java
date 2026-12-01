@@ -64,7 +64,8 @@ public class LevelGenerator implements MarioLevelGenerator {
         model.setBlock(middleX, brickY - 1, MarioLevelModel.COIN);
     }
 
-    private void decorateFlat(MarioLevelModel model, int start, int width, int groundY, double progress) {
+    private boolean decorateFlat(MarioLevelModel model, int start, int width, int groundY,
+                                 double progress, boolean followsLongRow) {
         if (width >= 6 && random.nextDouble() < 0.12 + 0.32 * progress) {
             int pipeX = start + 2 + random.nextInt(width - 5);
             int height = progress >= 0.5 && random.nextBoolean() ? 2 : 1;
@@ -74,9 +75,17 @@ public class LevelGenerator implements MarioLevelGenerator {
                 }
             }
             model.setBlock(pipeX, groundY - height - 1, MarioLevelModel.COIN);
-        } else {
-            placeRewards(model, start + 1, width - 2, groundY);
+            return false;
         }
+
+        int rowWidth = width - 2;
+        placeRewards(model, start + 1, rowWidth, groundY);
+        if (followsLongRow && groundY >= 7 && random.nextBoolean()) {
+            for (int x = start + 1; x < start + 4; x++) {
+                model.setBlock(x, groundY - 7, MarioLevelModel.NORMAL_BRICK);
+            }
+        }
+        return rowWidth >= 5;
     }
 
     private void generateEnemies(MarioLevelModel model, int start, int width, int groundY, double progress) {
@@ -103,16 +112,18 @@ public class LevelGenerator implements MarioLevelGenerator {
         int x = Math.min(SAFE_EDGE_WIDTH, finish);
         fillFlat(model, 0, x, groundY);
 
+        boolean previousSectionHadLongRow = false;
         while (groundY > 3 && finish - x >= MIN_SECTION_WIDTH) {
             double progress = (double) (x - SAFE_EDGE_WIDTH) / (finish - SAFE_EDGE_WIDTH);
             int extraWidth = Math.min(2, (int) (progress * 3));
             int sectionWidth = Math.min(MIN_SECTION_WIDTH + extraWidth + random.nextInt(3), finish - x);
+            boolean hasLongRow = false;
             // One of the five choices produces hills (20%).
             switch (random.nextInt(5)) {
                 case 0:
                 case 4:
                     fillFlat(model, x, x + sectionWidth, groundY);
-                    decorateFlat(model, x, sectionWidth, groundY, progress);
+                    hasLongRow = decorateFlat(model, x, sectionWidth, groundY, progress, previousSectionHadLongRow);
                     break;
                 case 1:
                     generateGap(model, x, sectionWidth, groundY);
@@ -126,6 +137,7 @@ public class LevelGenerator implements MarioLevelGenerator {
                 default:
                     throw new AssertionError("Unexpected section type");
             }
+            previousSectionHadLongRow = hasLongRow;
             x += sectionWidth;
         }
 
