@@ -1,0 +1,90 @@
+<BehaviorTree name="MarioBT">
+    <Selector>
+        <!-- 1. Falling onto an enemy: keep still horizontally so we land on it -->
+        <Sequence>
+            <Task name="InAir"/>
+            <Task name="EnemyBelow"/>
+            <Task name="Wait"/>
+        </Sequence>
+        <!-- 2a. Falling over a platform but no ground LAND_LOOKAHEAD tiles ahead: brake so we don't carry into the next gap -->
+        <Sequence>
+            <Task name="Falling"/>
+            <Task name="OverGround"/>
+            <Inverter><Task name="GroundAhead"/></Inverter>
+            <Task name="MoveLeft"/>
+        </Sequence>
+        <!-- 2b. Falling with ground coming up ahead: release right so we land on it -->
+        <Sequence>
+            <Task name="Falling"/>
+            <Task name="GroundAhead"/>
+            <Task name="Wait"/>
+        </Sequence>
+        <!-- 3. Enemy ahead and the jump isn't safe yet: wait (gives up after WAIT_LIMIT frames) -->
+        <Sequence>
+            <Task name="OnGround"/>
+            <Task name="EnemyAhead"/>
+            <Inverter><Task name="JumpIsSafe"/></Inverter>
+            <Inverter><Task name="WaitedTooLong"/></Inverter>
+            <Task name="WaitAndCount"/>
+        </Sequence>
+        <!-- 3b. Enemy overhead within ENEMY_CLEAR tiles: wait for it to pass, then jump -->
+        <Sequence>
+            <Task name="OnGround"/>
+            <Task name="EnemyOverhead"/>
+            <Inverter><Task name="WaitedTooLong"/></Inverter>
+            <Task name="WaitAndCount"/>
+        </Sequence>
+        <!-- 4. Enemy ahead: jump toward it to stomp -->
+        <Sequence>
+            <Task name="EnemyAhead"/>
+            <Task name="CanJump"/>
+            <Task name="PressJump"/>
+            <Task name="MoveRight"/>
+            <Task name="SpeedOn"/>
+        </Sequence>
+        <!-- 5. Pit: jump it -->
+        <Sequence>
+            <Task name="PitAhead"/>
+            <Task name="CanJump"/>
+            <Task name="PressJump"/>
+            <Task name="MoveRight"/>
+        </Sequence>
+        <!-- 6. Wall/obstacle: jump it -->
+        <Sequence>
+            <Task name="WallAhead"/>
+            <Task name="CanJump"/>
+            <Task name="PressJump"/>
+            <Task name="MoveRight"/>
+        </Sequence>
+        <!-- 7. Rising: hold jump only for a short hop, unless a wall needs full height -->
+        <Sequence>
+            <Task name="RisingWithJumpAvailable"/>
+            <Selector>
+                <Task name="ShortJumpBudget"/>
+                <Task name="WallAhead"/>
+            </Selector>
+            <Task name="PressJump"/>
+            <Task name="MoveRight"/>
+        </Sequence>
+        <!-- 8. Coin above: jump for it (unless an enemy is overhead) -->
+        <Sequence>
+            <Task name="CoinAbove"/>
+            <Inverter><Task name="EnemyAbove"/></Inverter>
+            <Task name="OnGround"/>
+            <Task name="PressJump"/>
+            <Task name="MoveRight"/>
+        </Sequence>
+        <!-- 9. Coin behind and nothing dangerous ahead: go back for it -->
+        <Sequence>
+            <Task name="CoinBehind"/>
+            <Inverter><Task name="CoinAhead"/></Inverter>
+            <Inverter><Task name="EnemyAhead"/></Inverter>
+            <Task name="MoveLeft"/>
+        </Sequence>
+        <!-- 10. Default: run right -->
+        <Sequence>
+            <Task name="MoveRight"/>
+            <Task name="SpeedOn"/>
+        </Sequence>
+    </Selector>
+</BehaviorTree>
