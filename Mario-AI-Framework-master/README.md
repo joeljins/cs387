@@ -1,87 +1,20 @@
-You're at the basic generator stage. It can generate terrain sections, but there are still some things to implement before it meets your assignment requirements.
+## Setup:
+Set `Mario-AI-Framework-master` as the working directory.
 
-Here's your remaining checklist, in priority order.
+#### Generator
+In `Mario-AI-Framework-master/src/GenerateLevel.java`, make sure the generator used is `levelGenerators.custom.LevelGenerator()`, from our custom package. Running `GenerateLevel.java`, generates a level that the set agent plays.
 
-1. Complete the basic generator
+#### Play and Experiment with Levels
+In `Mario-AI-Framework-master/src/PlayLevel.java`, make sure ` getLevel()` has `"./levels/cs387/lvl-seed-<xx>.txt"` as the string parameter, `<xx>` is any of the levels from 00 to 19.
 
-Generate flat sections.
+## Algorithm: Constructive Procedural Generation (Rule-Based Generation)
 
-Generate gap sections.
+My level generator implements a constructive procedural generation algorithm. It creates Mario levels incrementally by dividing the level into smaller sections and applying predefined construction rules to each section.
 
-Generate hill sections.
+The algorithm starts by creating a safe starting area and reserving space for the finishing area. It then generates sections of varying widths and randomly selects one of four terrain types: flat terrain, gaps, hills, or enemy sections. Each terrain type is generated using a dedicated method that follows specific construction rules.
 
-Generate enemy sections.
+The generator also incorporates progressive difficulty. As the player moves toward the end of the level, the probability of encountering enemies and pipes increases, and sections can become wider. Additionally, rewards such as coins, bricks, and question blocks are placed throughout the level.
 
-Initialize Random.
+Randomization allows the generator to produce different level layouts, while predefined rules maintain a consistent structure and help avoid unreasonable obstacle placement.
 
-Clear the map before generation.
-
-Include all four section types in the random selection.
-
-Place the Mario exit correctly.
-
-Ensure the starting area is safe.
-2. Make levels playable
-   This is probably the most important part.
-
-
-Make sure gaps are small enough to jump across.
-
-Ensure hills don't create impossible jumps.
-
-Prevent enemies from spawning inside blocks or gaps.
-
-Ensure there is a continuous reachable path to the exit.
-
-Test generated levels by actually playing them or using an agent.
-3. Improve variety and difficulty
-
-Randomize enemy placement.
-
-Add pipes and collectible coins.
-
-Vary section widths.
-
-Gradually increase difficulty throughout the level.
-
-Add rules to prevent unfair obstacle combinations.
-4. Save generated levels
-   Your assignment requires at least 20 generated levels.
-
-
-Generate 20 different levels.
-
-Save them as .txt files.
-
-Put them in levels/YourTeamName/.
-
-Verify that the engine can load every file.
-5. Project submission
-
-Create a GitHub repository.
-
-Write a README explaining setup and execution.
-
-Document your algorithm.
-
-Explain how to reproduce your experiments.
-
-Write the 1–2 page project description.
-
-Prepare your 4–5 minute presentation.
-What I would do next
-Don't implement everything at once. Follow this order:
-
-Get your current generator compiling and producing levels.
-
-Test whether the levels are playable.
-
-Fix terrain and gap generation.
-
-Add enemies, coins, and pipes.
-
-Add difficulty progression.
-
-Generate your 20 final levels.
-
-One important recommendation: Don't focus on adding lots of different objects yet. Your biggest priority is making sure the terrain produces consistently playable levels.
+The generator also supports reproducibility through a random seed, allowing the same level to be generated again for testing.
