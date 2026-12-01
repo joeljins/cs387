@@ -54,12 +54,14 @@ public class LevelGenerator implements MarioLevelGenerator {
 
     private void placeRewards(MarioLevelModel model, int start, int width, int groundY) {
         int brickY = groundY - 4;
-        int powerUpX = start + width / 2;
+        int middleX = start + width / 2;
+        boolean hasPowerUp = width < 5 || random.nextBoolean();
         for (int x = start; x < start + width; x++) {
-            char brick = x == powerUpX ? MarioLevelModel.SPECIAL_BRICK : MarioLevelModel.NORMAL_BRICK;
+            char brick = hasPowerUp && x == middleX
+                    ? MarioLevelModel.SPECIAL_QUESTION_BLOCK : MarioLevelModel.NORMAL_BRICK;
             model.setBlock(x, brickY, brick);
         }
-        model.setBlock(powerUpX, brickY - 1, MarioLevelModel.COIN);
+        model.setBlock(middleX, brickY - 1, MarioLevelModel.COIN);
     }
 
     private void decorateFlat(MarioLevelModel model, int start, int width, int groundY, double progress) {
