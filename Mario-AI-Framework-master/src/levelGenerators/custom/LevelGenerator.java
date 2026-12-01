@@ -10,6 +10,7 @@ public class LevelGenerator implements MarioLevelGenerator {
     private static final int SAFE_EDGE_WIDTH = 6;
     private static final int MIN_SECTION_WIDTH = 5;
     private static final int GAP_WIDTH = 2;
+    private static final int FINISH_WIDTH = 16;
     private final Random random;
 
     public LevelGenerator() {
@@ -108,7 +109,7 @@ public class LevelGenerator implements MarioLevelGenerator {
         }
 
         model.clearMap();
-        int finish = Math.max(0, width - SAFE_EDGE_WIDTH);
+        int finish = Math.max(0, width - FINISH_WIDTH);
         int x = Math.min(SAFE_EDGE_WIDTH, finish);
         fillFlat(model, 0, x, groundY);
 
@@ -146,7 +147,18 @@ public class LevelGenerator implements MarioLevelGenerator {
             placeRewards(model, 1, SAFE_EDGE_WIDTH - 2, groundY);
         }
         model.setBlock(width == 3 ? 0 : 1, groundY - 1, MarioLevelModel.MARIO_START);
-        model.setBlock(width - 2, groundY - 1, MarioLevelModel.MARIO_EXIT);
+        int exitX = width - 2;
+        int landingWidth = Math.min(5, Math.max(0, exitX - 4));
+        int crestX = exitX - landingWidth - 1;
+        int stairHeight = Math.min(7, Math.min(groundY - 1, Math.max(0, crestX - 2)));
+        for (int column = 0; column <= stairHeight && stairHeight > 0; column++) {
+            int stairX = crestX - stairHeight + column;
+            int height = Math.min(column + 1, stairHeight);
+            for (int y = groundY - height; y < groundY; y++) {
+                model.setBlock(stairX, y, MarioLevelModel.PYRAMID_BLOCK);
+            }
+        }
+        model.setBlock(exitX, groundY - 1, MarioLevelModel.MARIO_EXIT);
         return model.getMap();
     }
 
